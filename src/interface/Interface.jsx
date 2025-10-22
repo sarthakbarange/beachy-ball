@@ -21,6 +21,8 @@ import { addEffect } from '@react-three/fiber';
 import useGame from '../stores/useGame.js';
 import useAudio from '../stores/useAudio.js';
 import Logo from '../assets/logo_white.svg';
+import TouchControlsHint from './TouchControlsHint.jsx';
+import TouchDebugOverlay from './TouchDebugOverlay.jsx';
 
 export default function Interface() {
   const time = useRef();
@@ -136,6 +138,10 @@ export default function Interface() {
 
   return (
     <div className="interface">
+      {/* Touch Controls Debug */}
+      <TouchDebugOverlay />
+      {/* Touch Controls Hint */}
+      <TouchControlsHint />
       {/* Logo */}
       <img className="logo" src={Logo} alt="Beachy Beachy Ball Logo" />
       {/* Restart */}

@@ -22,6 +22,7 @@ import Game from './Game.jsx';
 import Interface from './interface/Interface';
 import Controls from './utils/Controls';
 import MainMenu from './interface/MainMenu.jsx';
+import TouchControls from './utils/TouchControls.jsx';
 
 // Prevent right click
 document.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -34,6 +35,7 @@ export default function App() {
     <>
       {isInGame ? (
         <Controls>
+          <TouchControls />
           <Canvas
             shadows
             camera={{

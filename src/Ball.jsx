@@ -21,6 +21,7 @@ import { useKeyboardControls } from '@react-three/drei';
 import { useState, useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import useGame from './stores/useGame.js';
+import useTouchControls from './stores/useTouchControls.js';
 
 export default function Ball() {
   const ballTexture = useLoader(
@@ -36,6 +37,10 @@ export default function Ball() {
     () => new THREE.Vector3(0, 0, 200) // initial camera position
   );
   const [smoothedCameraTarget] = useState(() => new THREE.Vector3());
+
+  // Touch controls from store
+  const touchDirection = useTouchControls((state) => state.touchDirection);
+  const touchJump = useTouchControls((state) => state.touchJump);
 
   const { start, restart } = useGame();
 
@@ -88,10 +93,22 @@ export default function Ball() {
       start();
     });
 
+    // Subscribe to touch jump
+    const unsubscribeTouchJump = useTouchControls.subscribe(
+      (state) => state.touchJump,
+      (value) => {
+        if (value) {
+          jump();
+          start();
+        }
+      }
+    );
+
     return () => {
       unsubscribeReset();
       unsubscribeJump();
       unsubscribeAny();
+      unsubscribeTouchJump();
     };
   }, []);
 
@@ -99,7 +116,18 @@ export default function Ball() {
     /**
      * Controls
      */
-    const { forward, backward, leftward, rightward } = getKeys();
+    const keys = getKeys();
+    
+    // Debug: Log touch direction when it changes
+    if (touchDirection.forward || touchDirection.backward || touchDirection.leftward || touchDirection.rightward) {
+      console.log('Ball receiving touch direction:', touchDirection);
+    }
+    
+    // Combine keyboard and touch controls
+    const forward = keys.forward || touchDirection.forward;
+    const backward = keys.backward || touchDirection.backward;
+    const leftward = keys.leftward || touchDirection.leftward;
+    const rightward = keys.rightward || touchDirection.rightward;
 
     const impulse = { x: 0, y: 0, z: 0 };
     const torque = { x: 0, y: 0, z: 0 };
